@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI工具导航 - 精选50+优质AI工具推荐 | AI Nav</title>
+  <meta name="description" content="精选50+优质AI工具导航站，涵盖AI聊天、写作、绘画、编程、视频、音频、办公、翻译等分类，助你快速找到最适合的AI工具。">
+  <meta name="keywords" content="AI工具,AI导航,ChatGPT,Midjourney,AI写作,AI绘画,AI编程,人工智能工具">
+  <meta property="og:title" content="AI工具导航 - 精选50+优质AI工具推荐">
+  <meta property="og:description" content="精选50+优质AI工具，涵盖聊天、写作、绘画、编程、视频、音频、办公、翻译等分类。">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🤖 AI工具<span>导航</span></h1>
+      <p>精选 50+ 优质AI工具，助你提升效率</p>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索AI工具名称或描述...">
+      </div>
+    </div>
+  </header>
+  <nav class="categories">
+    <button class="active" data-cat="all">全部</button>
+    <button data-cat="AI聊天">💬 AI聊天</button>
+    <button data-cat="AI写作">✍️ AI写作</button>
+    <button data-cat="AI绘画">🎨 AI绘画</button>
+    <button data-cat="AI编程">💻 AI编程</button>
+    <button data-cat="AI视频">🎬 AI视频</button>
+    <button data-cat="AI音频">🎵 AI音频</button>
+    <button data-cat="AI办公">📊 AI办公</button>
+    <button data-cat="AI翻译">🌐 AI翻译</button>
+  </nav>
+  <main class="container">
+    <p class="count" id="toolCount"></p>
+    <div id="toolsContainer"></div>
+    <p class="no-result" id="noResult" style="display:none">😅 没有找到匹配的工具，换个关键词试试？</p>
+  </main>
+  <footer>
+    <p>关注公众号「记录海对岸」获取更多AI资讯</p>
+    <p>Powered by <a href="https://fromlaerkai.store" target="_blank">LaerKai</a></p>
+    <p>© 2026 AI工具导航 - 持续更新中</p>
+  </footer>
+  <script src="data.js"></script>
+  <script>
+    const container = document.getElementById('toolsContainer');
+    const searchInput = document.getElementById('searchInput');
+    const countEl = document.getElementById('toolCount');
+    const noResult = document.getElementById('noResult');
+    const catBtns = document.querySelectorAll('nav.categories button');
+    let currentCat = 'all';
+
+    function renderTools() {
+      const query = searchInput.value.toLowerCase().trim();
+      let tools = AI_TOOLS.filter(t => {
+        const catMatch = currentCat === 'all' || t.category === currentCat;
+        const searchMatch = !query || t.name.toLowerCase().includes(query)
+          || t.desc.toLowerCase().includes(query)
+          || t.tags.some(tag => tag.includes(query));
+        return catMatch && searchMatch;
+      });
+      countEl.textContent = `共收录 ${AI_TOOLS.length} 个工具，当前显示 ${tools.length} 个`;
+      noResult.style.display = tools.length ? 'none' : 'block';
+      if (currentCat === 'all' && !query) {
+        const cats = [...new Set(AI_TOOLS.map(t => t.category))];
+        container.innerHTML = cats.map(cat => {
+          const catTools = tools.filter(t => t.category === cat);
+          if (!catTools.length) return '';
+          return `<h2 class="section-title">${cat}</h2>
+            <div class="tools-grid">${catTools.map(cardHTML).join('')}</div>`;
+        }).join('');
+      } else {
+        container.innerHTML = `<div class="tools-grid">${tools.map(cardHTML).join('')}</div>`;
+      }
+    }
+
+    function cardHTML(t) {
+      const badge = t.free
+        ? '<span class="badge free">免费</span>'
+        : '<span class="badge paid">付费</span>';
+      const tags = t.tags.map(tag => `<span>${tag}</span>`).join('');
+      return `<a class="tool-card" href="${t.url}" target="_blank" rel="noopener">
+        <div class="card-head"><h3>${t.name}</h3>${badge}</div>
+        <p class="desc">${t.desc}</p>
+        <div class="tags">${tags}</div>
+      </a>`;
+    }
+
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        catBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCat = btn.dataset.cat;
+        renderTools();
+      });
+    });
+
+    searchInput.addEventListener('input', renderTools);
+    renderTools();
+  </script>
+</body>
+</html>
